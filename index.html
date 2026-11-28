@@ -1,0 +1,2025 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Song Đấu Số Oxi Hóa Online: Chinh Phục 4 Chặng Đấu</title>
+  <!-- Google Fonts: Be Vietnam Pro & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800;900&family=Inter:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Be Vietnam Pro"', 'Inter', 'sans-serif'],
+            display: ['Inter', '"Be Vietnam Pro"', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* =========================================================================
+       1. THIẾT LẬP CHUNG MOBILE-FIRST, CHỐNG TRÀN NGANG & ĐẢM BẢO HIỂN THỊ RÕ
+       ========================================================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      overflow-x: hidden;
+      background: radial-gradient(circle at 15% 8%, #1E1B4B 0%, #090D1A 52%, #042F2E 100%);
+      color: #F8FAFC;
+      font-family: 'Be Vietnam Pro', 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    p, span, div, button, h1, h2, h3, label, input {
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+      word-break: normal;
+      white-space: normal;
+    }
+
+    sub, sup {
+      font-size: 72%;
+      line-height: 0;
+      position: relative;
+      vertical-align: baseline;
+    }
+    sup { top: -0.45em; }
+    sub { bottom: -0.22em; }
+
+    /* =========================================================================
+       2. KÍ HIỆU SỐ OXI HÓA CHUẨN GDPT 2018 (FLEX-DIRECTION: COLUMN-REVERSE)
+          - ĐẶT THẲNG ĐỨNG CĂN GIỮA TRÊN ĐẦU KÍ HIỆU NGUYÊN TỐ
+          - DẤU TRƯỚC SỐ SAU (+1, -2, +6, +7, -3, +8/3...), SỐ 0 KHÔNG CÓ DẤU
+          - MÀU SẮC PHÁT SÁNG TƯƠNG PHẢN CAO
+       ========================================================================= */
+    .chem-formula {
+      display: inline-flex;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 4px;
+      line-height: 1.15;
+      vertical-align: baseline;
+      padding-top: 4px;
+    }
+
+    .ox-unit {
+      display: inline-flex;
+      flex-direction: column-reverse;
+      align-items: center;
+      justify-content: flex-start;
+      margin: 0 2px;
+      vertical-align: bottom;
+    }
+
+    .ox-sym {
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -0.01em;
+    }
+
+    .ox-badge {
+      display: inline-block;
+      font-family: 'Inter', 'Be Vietnam Pro', sans-serif;
+      font-size: 0.76em;
+      font-weight: 900;
+      line-height: 1;
+      padding: 3px 6px;
+      border-radius: 6px;
+      margin-bottom: 5px;
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Số dương: Vàng cam rực rỡ (#FDE047) */
+    .ox-pos {
+      background: #1C1917;
+      color: #FDE047;
+      border: 1.5px solid #FACC15;
+      text-shadow: 0 0 8px rgba(253, 224, 71, 0.65);
+    }
+
+    /* Số âm: Xanh ngọc sáng (#34D399) */
+    .ox-neg {
+      background: #042F2E;
+      color: #34D399;
+      border: 1.5px solid #10B981;
+      text-shadow: 0 0 8px rgba(52, 211, 153, 0.65);
+    }
+
+    /* Số 0: Trắng bạc (#F8FAFC), không có dấu */
+    .ox-zero {
+      background: #1E293B;
+      color: #F8FAFC;
+      border: 1.5px solid #CBD5E1;
+      text-shadow: 0 0 6px rgba(248, 250, 252, 0.5);
+    }
+
+    /* Ô số oxi hóa đang chờ nhập / dấu hỏi bí ẩn */
+    .ox-mystery {
+      background: linear-gradient(135deg, #F59E0B, #EC4899);
+      color: #FFFFFF;
+      border: 1.5px solid #FDE68A;
+      animation: pulseGlow 1.4s infinite;
+    }
+
+    .ox-active-slot {
+      background: linear-gradient(135deg, #06B6D4, #3B82F6);
+      color: #FFFFFF;
+      border: 2px solid #FEF08A;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.8);
+    }
+
+    /* =========================================================================
+       3. HIỆU ỨNG CHUYỂN ĐỘNG & NÚT BẤM DI ĐỘNG (>= 48px)
+       ========================================================================= */
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.07); }
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: translateY(10px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-pop {
+      animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .arena-btn {
+      min-height: 48px;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.12s ease, background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .arena-btn:active:not(:disabled) {
+      transform: scale(0.975);
+    }
+
+    .glass-box {
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.7);
+    }
+
+    .light-card {
+      background: #FFFFFF;
+      color: #0F172A;
+      border: 1px solid #E2E8F0;
+      box-shadow: 0 14px 32px -10px rgba(0, 0, 0, 0.55);
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9999;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+  <!-- Canvas pháo hoa vinh danh -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Khung chính tối ưu Mobile-First (max-width: 520px) -->
+  <div class="w-full max-w-[520px] mx-auto px-3 py-3 sm:py-4 flex-grow flex flex-col">
+
+    <!-- THANH HUD ĐỒNG BỘ TRỰC TIẾP 2 ĐẤU THỦ -->
+    <header id="hud-bar" class="hidden glass-box rounded-2xl p-2.5 mb-3 sticky top-2 z-40">
+      <div class="flex items-center justify-between gap-2">
+        <!-- Đấu thủ 1 (Bạn) -->
+        <div class="flex-1 min-w-0 bg-amber-950/85 border border-amber-400/50 rounded-xl px-2.5 py-1.5">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[10px] font-black uppercase text-amber-300">⚡ BẠN</span>
+            <span id="hud-p1-prog" class="text-[11px] font-extrabold text-slate-200">C1 • 1/4</span>
+          </div>
+          <div id="hud-p1-name" class="font-extrabold text-xs sm:text-sm text-white truncate">Đấu thủ 1</div>
+          <div class="flex items-baseline justify-between gap-1">
+            <span id="hud-p1-score" class="font-display font-black text-base sm:text-lg text-amber-300">0đ</span>
+            <span id="hud-p1-correct" class="text-[11px] font-bold text-emerald-300">✓0/16</span>
+          </div>
+        </div>
+
+        <!-- Đồng hồ 20s & Loa -->
+        <div class="flex flex-col items-center justify-center px-1 flex-shrink-0">
+          <div id="hud-stage-tag" class="text-[10px] font-black text-cyan-300 mb-1">Chặng 1/4</div>
+          <div id="hud-timer" class="w-12 h-10 rounded-xl bg-slate-900 border-2 border-amber-400 flex items-center justify-center font-display font-black text-base text-amber-300 shadow">
+            20s
+          </div>
+          <button id="hud-loa-btn" onclick="toggleSound()" aria-label="Bật hoặc tắt âm thanh"
+            class="mt-1 px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-bold text-slate-200">
+            🔊 Loa
+          </button>
+        </div>
+
+        <!-- Đấu thủ 2 (Đối thủ) -->
+        <div class="flex-1 min-w-0 bg-cyan-950/85 border border-cyan-400/50 rounded-xl px-2.5 py-1.5 text-right">
+          <div class="flex items-center justify-between gap-1">
+            <span id="hud-p2-prog" class="text-[11px] font-extrabold text-slate-200">C1 • 1/4</span>
+            <span class="text-[10px] font-black uppercase text-cyan-300">🎯 ĐỐI THỦ</span>
+          </div>
+          <div id="hud-p2-name" class="font-extrabold text-xs sm:text-sm text-white truncate">Đấu thủ 2</div>
+          <div class="flex items-baseline justify-between gap-1">
+            <span id="hud-p2-correct" class="text-[11px] font-bold text-emerald-300">✓0/16</span>
+            <span id="hud-p2-score" class="font-display font-black text-base sm:text-lg text-cyan-300">0đ</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 vạch chặng & thanh thời gian 20s -->
+      <div class="grid grid-cols-4 gap-1.5 mt-2">
+        <div id="st-bar-1" class="h-1.5 rounded-full bg-amber-400"></div>
+        <div id="st-bar-2" class="h-1.5 rounded-full bg-slate-700"></div>
+        <div id="st-bar-3" class="h-1.5 rounded-full bg-slate-700"></div>
+        <div id="st-bar-4" class="h-1.5 rounded-full bg-slate-700"></div>
+      </div>
+      <div class="w-full h-1.5 bg-slate-950 rounded-full overflow-hidden mt-1.5">
+        <div id="hud-time-fill" class="h-full bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500 transition-all duration-150" style="width: 100%;"></div>
+      </div>
+    </header>
+
+    <!-- KHU VỰC NỘI DUNG CHÍNH -->
+    <main id="app-root" class="flex-grow flex flex-col justify-center">
+      <!-- Render động -->
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="text-center text-xs text-slate-400 mt-4 pb-2 font-semibold">
+      Hóa học 10 (GDPT 2018) • Song Đấu Số Oxi Hóa Online 4 Chặng
+    </footer>
+  </div>
+
+  <!-- HỘP THÔNG BÁO TOAST (KHÔNG DÙNG ALERT) -->
+  <div id="toast-popup" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden w-[92%] max-w-[460px]">
+    <div class="bg-slate-900/95 text-white px-4 py-3 rounded-2xl shadow-2xl border border-amber-400/70 flex items-center gap-3 backdrop-blur-md">
+      <span id="toast-ico" class="text-xl flex-shrink-0">⚡</span>
+      <p id="toast-msg" class="text-sm font-bold leading-snug"></p>
+    </div>
+  </div>
+
+  <!-- MODULE FIREBASE & LOGIC TOÀN BỘ ỨNG DỤNG -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    /* =========================================================================
+       1. KẾT NỐI FIREBASE FIRESTORE AN TOÀN + BẢO VỆ CHỐNG TREO 100%
+       ========================================================================= */
+    const hasCustomAppId = typeof __app_id !== 'undefined' && Boolean(__app_id);
+    const appId = hasCustomAppId ? __app_id : 'default-app-id';
+
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let firebaseConnected = false;
+    let connectionBannerText = '🟡 Đang khởi tạo kết nối máy chủ...';
+
+    function getRoomRef(pin) {
+      if (hasCustomAppId) {
+        return doc(db, 'artifacts', appId, 'public', 'data', 'ox_duel_rooms', String(pin));
+      }
+      return doc(db, 'ox_duel_rooms', String(pin));
+    }
+
+    async function initFirebaseSafe() {
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+          firebaseConnected = false;
+          connectionBannerText = '🟡 Chế độ Phòng PIN + Đấu Bot AI sẵn sàng';
+          refreshLobbyBanner();
+          return;
+        }
+        const config = JSON.parse(__firebase_config);
+        const app = initializeApp(config);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        const authTask = (typeof __initial_auth_token !== 'undefined' && __initial_auth_token)
+          ? signInWithCustomToken(auth, __initial_auth_token)
+          : signInAnonymously(auth);
+
+        // Không bao giờ chờ quá 3 giây để tránh treo màn hình
+        await Promise.race([
+          authTask,
+          new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 3000))
+        ]);
+
+        currentUser = auth.currentUser;
+        firebaseConnected = Boolean(currentUser && db);
+        connectionBannerText = firebaseConnected
+          ? '🟢 Máy chủ Song Đấu 2 Điện Thoại: Đã sẵn sàng!'
+          : '🟡 Chế độ Phòng PIN + Đấu Bot AI sẵn sàng';
+      } catch (e) {
+        console.warn('Chuyển sang chế độ dự phòng an toàn:', e);
+        firebaseConnected = false;
+        connectionBannerText = '🟡 Chế độ Phòng PIN + Đấu Bot AI sẵn sàng';
+      }
+      refreshLobbyBanner();
+    }
+
+    function refreshLobbyBanner() {
+      const el = document.getElementById('server-banner');
+      if (el) el.textContent = connectionBannerText;
+    }
+
+    /* =========================================================================
+       2. HỆ THỐNG ÂM THANH WEB AUDIO API (KHÔNG CẦN FILE NGOÀI)
+       ========================================================================= */
+    let soundOn = true;
+    let audioCtx = null;
+
+    function unlockAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    window.toggleSound = function() {
+      soundOn = !soundOn;
+      const btn = document.getElementById('hud-loa-btn');
+      if (btn) btn.textContent = soundOn ? '🔊 Loa' : '🔇 Tắt';
+      if (soundOn) {
+        unlockAudio();
+        playBeep(660, 'sine', 0.08, 0.16, 0);
+      }
+    };
+
+    function playBeep(freq, type, dur, vol = 0.2, delay = 0) {
+      if (!soundOn) return;
+      try {
+        unlockAudio();
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + delay);
+        osc.stop(audioCtx.currentTime + delay + dur);
+      } catch (e) {}
+    }
+
+    function sfxClick() { playBeep(540, 'sine', 0.05, 0.11, 0); }
+    function sfxKey()   { playBeep(680, 'triangle', 0.06, 0.13, 0); }
+    function sfxCount() { playBeep(587.33, 'sine', 0.12, 0.2, 0); }
+    function sfxGo()    { playBeep(880, 'triangle', 0.25, 0.24, 0); }
+    function sfxRight() {
+      playBeep(587.33, 'triangle', 0.11, 0.22, 0);
+      playBeep(783.99, 'triangle', 0.12, 0.22, 0.08);
+      playBeep(1046.5, 'triangle', 0.24, 0.25, 0.16);
+    }
+    function sfxWrong() {
+      playBeep(240, 'sawtooth', 0.16, 0.16, 0);
+      playBeep(185, 'sawtooth', 0.24, 0.16, 0.12);
+    }
+    function sfxFanfare() {
+      const notes = [523.25, 659.25, 783.99, 1046.5, 880, 1046.5];
+      const times = [0, 0.11, 0.22, 0.34, 0.48, 0.62];
+      notes.forEach((f, i) => playBeep(f, 'triangle', 0.28, 0.25, times[i]));
+    }
+
+    /* =========================================================================
+       3. HỆ THỐNG TOAST & HÀM HIỂN THỊ KÍ HIỆU SỐ OXI HÓA CHUẨN GDPT 2018
+       ========================================================================= */
+    let toastTimer = null;
+    function showToast(htmlMsg, icon = '⚡') {
+      const box = document.getElementById('toast-popup');
+      document.getElementById('toast-msg').innerHTML = htmlMsg;
+      document.getElementById('toast-ico').textContent = icon;
+      box.classList.remove('hidden');
+      box.classList.add('animate-pop');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add('hidden'), 3200);
+    }
+
+    /**
+     * Render 1 nguyên tố kèm số oxi hóa đặt thẳng đứng trên đầu (flex-direction: column-reverse)
+     * - Số dương: màu vàng cam rực rỡ (#FDE047)
+     * - Số âm: màu xanh ngọc sáng (#34D399)
+     * - Số 0: màu trắng bạc (#F8FAFC), không có dấu
+     */
+    function oxEl(val, sym, sub = '', state = 'normal') {
+      let badgeClass = 'ox-zero';
+      if (state === 'mystery') {
+        badgeClass = 'ox-mystery';
+      } else if (state === 'active') {
+        badgeClass = 'ox-active-slot';
+      } else if (val === '0' || val === 0) {
+        badgeClass = 'ox-zero';
+      } else if (String(val).startsWith('-')) {
+        badgeClass = 'ox-neg';
+      } else {
+        badgeClass = 'ox-pos';
+      }
+      const subTag = sub ? `<sub>${sub}</sub>` : '';
+      return `<span class="ox-unit"><span class="ox-sym">${sym}${subTag}</span><span class="ox-badge ${badgeClass}">${val}</span></span>`;
+    }
+
+    /* =========================================================================
+       4. NGÂN HÀNG CÂU HỎI 4 CHẶNG (16 CÂU / TRẬN - CHUẨN GDPT 2018)
+          TUYỆT ĐỐI KHÔNG ĐỀ CẬP CHẤT OXI HÓA, CHẤT KHỬ HAY PHẢN ỨNG OXI HÓA - KHỬ
+       ========================================================================= */
+    const STAGE_INFO = [
+      { id: 1, title: 'Chặng 1: Khởi Động Tốc Độ', desc: 'Đơn chất & Quy tắc nền tảng', icon: '⚡', grad: 'from-cyan-600 to-blue-700' },
+      { id: 2, title: 'Chặng 2: Giải Mã Hợp Chất', desc: 'Nhập số oxi hóa bằng Bàn phím ảo', icon: '🎛️', grad: 'from-amber-500 to-orange-600' },
+      { id: 3, title: 'Chặng 3: Chinh Phục Ion & Kí Hiệu Chuẩn', desc: 'Ion đa nguyên tử & Quy tắc viết', icon: '🧪', grad: 'from-indigo-600 to-purple-700' },
+      { id: 4, title: 'Chặng 4: Bứt Phá Về Đích', desc: 'Sắp xếp bậc thang số oxi hóa tăng dần', icon: '🏆', grad: 'from-emerald-600 to-teal-700' }
+    ];
+
+    // CHẶNG 1 (7 câu, bốc ngẫu nhiên 4 câu): Đơn chất & Quy tắc nền tảng (O3, Cl2, Fe, OF2, H2O2, NaH, CaH2)
+    const POOL_STAGE_1 = [
+      {
+        id: 'c1_1', stage: 1, type: 'mcq',
+        prompt: 'Trong phân tử khí ozone (<strong>O<sub>3</sub></strong>) và khí chlorine (<strong>Cl<sub>2</sub></strong>), số oxi hóa của nguyên tử <strong>O</strong> và <strong>Cl</strong> lần lượt là:',
+        formulaBefore: `<span class="chem-formula text-2xl font-black">${oxEl('?', 'O', '3', 'mystery')} &nbsp; ${oxEl('?', 'Cl', '2', 'mystery')}</span>`,
+        formulaAfter: `<span class="chem-formula text-xl font-black">${oxEl('0', 'O', '3')} &nbsp; ${oxEl('0', 'Cl', '2')}</span>`,
+        options: ['0 và 0', '-2 và -1', '+2 và +1', '0 và -1'],
+        correct: '0 và 0',
+        explain: 'O<sub>3</sub> và Cl<sub>2</sub> đều là đơn chất nên số oxi hóa của O và Cl đều bằng <strong>0</strong> (ghi chuẩn là 0, không mang dấu).'
+      },
+      {
+        id: 'c1_2', stage: 1, type: 'mcq',
+        prompt: 'Trong thanh kim loại sắt nguyên chất (<strong>Fe</strong>), số oxi hóa của nguyên tử <strong>Fe</strong> bằng bao nhiêu?',
+        formulaBefore: `<span class="chem-formula text-2xl font-black">${oxEl('?', 'Fe', '', 'mystery')}</span>`,
+        formulaAfter: `<span class="chem-formula text-xl font-black">${oxEl('0', 'Fe')}</span>`,
+        options: ['0', '+2', '+3', '+8/3'],
+        correct: '0',
+        explain: 'Theo Quy tắc 1: Trong mọi đơn chất, số oxi hóa của nguyên tử luôn bằng <strong>0</strong>.'
+      },
+      {
+        id: 'c1_3', stage: 1, type: 'mcq',
+        prompt: 'Trong hợp chất oxygen difluoride (<strong>OF<sub>2</sub></strong>), số oxi hóa của nguyên tử <strong>O</strong> là:',
+        formulaBefore: `<span class="chem-formula text-2xl font-black">${oxEl('?', 'O', '', 'mystery')}${oxEl('-1', 'F', '2')}</span>`,
+        formulaAfter: `<span class="chem-formula text-xl font-black">${oxEl('+2', 'O')}${oxEl('-1', 'F', '2')}</span>`,
+        options: ['+2', '-2', '+1', '-1'],
+        correct: '+2',
+        explain: 'F luôn có số oxi hóa <strong>-1</strong>. Tổng số oxi hóa trong phân tử = 0: x + 2·(-1) = 0 ⇒ O có số oxi hóa <strong>+2</strong>.'
+      },
+      {
+        id: 'c1_4', stage: 1, type: 'mcq',
+        prompt: 'Trong nước oxi già (<strong>H<sub>2</sub>O<sub>2</sub></strong>), số oxi hóa của nguyên tử <strong>O</strong> là bao nhiêu?',
+        formulaBefore: `<span class="chem-formula text-2xl font-black">${oxEl('+1', 'H', '2')}${oxEl('?', 'O', '2', 'mystery')}</span>`,
+        formulaAfter: `<span class="chem-formula text-xl font-black">${oxEl('+1', 'H', '2')}${oxEl('-1', 'O', '2')}</span>`,
+        options: ['-1', '-2', '+1', '+2'],
+        correct: '-1',
+        explain: 'Trong H<sub>2</sub>O<sub>2</sub>, H có số oxi hóa <strong>+1</strong>. Tổng = 0: 2·(+1) + 2·x = 0 ⇒ O có số oxi hóa <strong>-1</strong>.'
+      },
+      {
+        id: 'c1_5', stage: 1, type: 'mcq',
+        prompt: 'Trong hợp chất sodium hydride (<strong>NaH</strong>), số oxi hóa của nguyên tử <strong>H</strong> là:',
+        formulaBefore: `<span class="chem-formula text-2xl font-black">${oxEl('+1', 'Na')}${oxEl('?', 'H', '', 'mystery')}</span>`,
+        formulaAfter: `<span class="chem-formula text-xl font-black">${oxEl('+1', 'Na')}${oxEl('-1', 'H')}</span>`,
+        options: ['-1', '+1', '0', '-2'],
+        correct: '-1',
+        explain: 'Na (kim loại nhóm IA) có số oxi hóa <strong>+1</strong>. Để tổng = 0, trong NaH nguyên tử H có số oxi hóa <strong>-1</strong>.'
+      },
+      {
+        id: 'c1_6', stage: 1, type: 'mcq',
+        prompt: 'Trong hợp chất calcium hydride (<strong>CaH<sub>2</sub></strong>), số oxi hóa của nguyên tử <strong>H</strong> là:',
+        formulaBefore: `<span class="chem-formula text-2xl font-black">${oxEl('+2', 'Ca')}${oxEl('?', 'H', '2', 'mystery')}</span>`,
+        formulaAfter: `<span class="chem-formula text-xl font-black">${oxEl('+2', 'Ca')}${oxEl('-1', 'H', '2')}</span>`,
+        options: ['-1', '+1', '+2', '0'],
+        correct: '-1',
+        explain: 'Ca (kim loại nhóm IIA) có số oxi hóa <strong>+2</strong>. Tổng = 0: (+2) + 2·x = 0 ⇒ H có số oxi hóa <strong>-1</strong>.'
+      },
+      {
+        id: 'c1_7', stage: 1, type: 'mcq',
+        prompt: 'Cặp hợp chất nào sau đây đều chứa nguyên tử <strong>H</strong> có số oxi hóa <strong>-1</strong>?',
+        formulaBefore: `<span class="text-sm font-extrabold text-amber-300">🔍 Tìm cặp hợp chất hydride kim loại</span>`,
+        formulaAfter: `<span class="chem-formula text-xl font-black">${oxEl('+1', 'Na')}${oxEl('-1', 'H')} &nbsp; ${oxEl('+2', 'Ca')}${oxEl('-1', 'H', '2')}</span>`,
+        options: ['NaH và CaH<sub>2</sub>', 'HCl và H<sub>2</sub>O', 'NH<sub>3</sub> và CH<sub>4</sub>', 'H<sub>2</sub>O<sub>2</sub> và NaOH'],
+        correct: 'NaH và CaH<sub>2</sub>',
+        explain: 'Trong các hydride kim loại như <strong>NaH</strong> và <strong>CaH<sub>2</sub></strong>, kim loại có số oxi hóa dương (+1, +2) nên H có số oxi hóa <strong>-1</strong>.'
+      }
+    ];
+
+    // CHẶNG 2 (7 câu, bốc ngẫu nhiên 4 câu): Nhập trực tiếp bằng Bàn Phím Số Oxi Hóa Ảo
+    // Gồm HNO3, K2Cr2O7, H3PO4, KClO3, KMnO4, H2SO4 và NH4NO3 (2 ô nhập cho 2 nguyên tử N: -3 và +5)
+    const POOL_STAGE_2 = [
+      {
+        id: 'c2_1', stage: 2, type: 'keypad', slotsCount: 1,
+        prompt: 'Nhập số oxi hóa của nguyên tử <strong>N</strong> trong nitric acid (<strong>HNO<sub>3</sub></strong>):',
+        targets: ['N'],
+        correctValues: ['+5'],
+        renderFormula: (vals, activeIdx, locked) =>
+          `<span class="chem-formula text-2xl sm:text-3xl font-black">${oxEl('+1', 'H')}${oxEl(vals[0] || '?', 'N', '', locked ? 'normal' : 'active')}${oxEl('-2', 'O', '3')}</span>`,
+        explain: 'Trong HNO<sub>3</sub>: (+1) + x + 3·(-2) = 0 ⇒ N có số oxi hóa <strong>+5</strong>.'
+      },
+      {
+        id: 'c2_2', stage: 2, type: 'keypad', slotsCount: 1,
+        prompt: 'Nhập số oxi hóa của nguyên tử <strong>Cr</strong> trong muối potassium dichromate (<strong>K<sub>2</sub>Cr<sub>2</sub>O<sub>7</sub></strong>):',
+        targets: ['Cr'],
+        correctValues: ['+6'],
+        renderFormula: (vals, activeIdx, locked) =>
+          `<span class="chem-formula text-2xl sm:text-3xl font-black">${oxEl('+1', 'K', '2')}${oxEl(vals[0] || '?', 'Cr', '2', locked ? 'normal' : 'active')}${oxEl('-2', 'O', '7')}</span>`,
+        explain: 'Trong K<sub>2</sub>Cr<sub>2</sub>O<sub>7</sub>: 2·(+1) + 2·x + 7·(-2) = 0 ⇒ 2x = +12 ⇒ Cr có số oxi hóa <strong>+6</strong>.'
+      },
+      {
+        id: 'c2_3', stage: 2, type: 'keypad', slotsCount: 1,
+        prompt: 'Nhập số oxi hóa của nguyên tử <strong>P</strong> trong phosphoric acid (<strong>H<sub>3</sub>PO<sub>4</sub></strong>):',
+        targets: ['P'],
+        correctValues: ['+5'],
+        renderFormula: (vals, activeIdx, locked) =>
+          `<span class="chem-formula text-2xl sm:text-3xl font-black">${oxEl('+1', 'H', '3')}${oxEl(vals[0] || '?', 'P', '', locked ? 'normal' : 'active')}${oxEl('-2', 'O', '4')}</span>`,
+        explain: 'Trong H<sub>3</sub>PO<sub>4</sub>: 3·(+1) + x + 4·(-2) = 0 ⇒ P có số oxi hóa <strong>+5</strong>.'
+      },
+      {
+        id: 'c2_4', stage: 2, type: 'keypad', slotsCount: 1,
+        prompt: 'Nhập số oxi hóa của nguyên tử <strong>Cl</strong> trong muối potassium chlorate (<strong>KClO<sub>3</sub></strong>):',
+        targets: ['Cl'],
+        correctValues: ['+5'],
+        renderFormula: (vals, activeIdx, locked) =>
+          `<span class="chem-formula text-2xl sm:text-3xl font-black">${oxEl('+1', 'K')}${oxEl(vals[0] || '?', 'Cl', '', locked ? 'normal' : 'active')}${oxEl('-2', 'O', '3')}</span>`,
+        explain: 'Trong KClO<sub>3</sub>: (+1) + x + 3·(-2) = 0 ⇒ Cl có số oxi hóa <strong>+5</strong>.'
+      },
+      {
+        id: 'c2_5', stage: 2, type: 'keypad', slotsCount: 1,
+        prompt: 'Nhập số oxi hóa của nguyên tử <strong>Mn</strong> trong thuốc tím (<strong>KMnO<sub>4</sub></strong>):',
+        targets: ['Mn'],
+        correctValues: ['+7'],
+        renderFormula: (vals, activeIdx, locked) =>
+          `<span class="chem-formula text-2xl sm:text-3xl font-black">${oxEl('+1', 'K')}${oxEl(vals[0] || '?', 'Mn', '', locked ? 'normal' : 'active')}${oxEl('-2', 'O', '4')}</span>`,
+        explain: 'Trong KMnO<sub>4</sub>: (+1) + x + 4·(-2) = 0 ⇒ Mn có số oxi hóa <strong>+7</strong>.'
+      },
+      {
+        id: 'c2_6', stage: 2, type: 'keypad', slotsCount: 1,
+        prompt: 'Nhập số oxi hóa của nguyên tử <strong>S</strong> trong sulfuric acid (<strong>H<sub>2</sub>SO<sub>4</sub></strong>):',
+        targets: ['S'],
+        correctValues: ['+6'],
+        renderFormula: (vals, activeIdx, locked) =>
+          `<span class="chem-formula text-2xl sm:text-3xl font-black">${oxEl('+1', 'H', '2')}${oxEl(vals[0] || '?', 'S', '', locked ? 'normal' : 'active')}${oxEl('-2', 'O', '4')}</span>`,
+        explain: 'Trong H<sub>2</sub>SO<sub>4</sub>: 2·(+1) + x + 4·(-2) = 0 ⇒ S có số oxi hóa <strong>+6</strong>.'
+      },
+      {
+        id: 'c2_7', stage: 2, type: 'keypad', slotsCount: 2,
+        prompt: 'Nhập lần lượt số oxi hóa của <strong>2 nguyên tử N</strong> trong phân tử ammonium nitrate (<strong>NH<sub>4</sub>NO<sub>3</sub></strong>):',
+        targets: ['N (trong NH₄⁺)', 'N (trong NO₃⁻)'],
+        correctValues: ['-3', '+5'],
+        renderFormula: (vals, activeIdx, locked) =>
+          `<span class="chem-formula text-2xl sm:text-3xl font-black">${oxEl(vals[0] || '?₁', 'N', '', locked ? 'normal' : (activeIdx === 0 ? 'active' : 'mystery'))}${oxEl('+1', 'H', '4')}${oxEl(vals[1] || '?₂', 'N', '', locked ? 'normal' : (activeIdx === 1 ? 'active' : 'mystery'))}${oxEl('-2', 'O', '3')}</span>`,
+        explain: 'NH<sub>4</sub>NO<sub>3</sub> gồm ion NH<sub>4</sub><sup>+</sup> (N là <strong>-3</strong>) và ion NO<sub>3</sub><sup>-</sup> (N là <strong>+5</strong>).'
+      }
+    ];
+
+    // CHẶNG 3 (7 câu, bốc ngẫu nhiên 4 câu): Ion đa nguyên tử & Quy tắc viết kí hiệu chuẩn
+    const POOL_STAGE_3 = [
+      {
+        id: 'c3_1', stage: 3, type: 'mcq',
+        prompt: 'Số oxi hóa của nguyên tử <strong>S</strong> trong ion sulfate (<strong>SO<sub>4</sub><sup>2-</sup></strong>) là:',
+        formulaBefore: `<span class="chem-formula text-2xl font-black">[${oxEl('?', 'S', '', 'mystery')}${oxEl('-2', 'O', '4')}]<sup>2-</sup></span>`,
+        formulaAfter: `<span class="chem-formula text-xl font-black">[${oxEl('+6', 'S')}${oxEl('-2', 'O', '4')}]<sup>2-</sup></span>`,
+        options: ['+6', '+4', '-2', '+8'],
+        correct: '+6',
+        explain: 'Tổng số oxi hóa trong ion SO<sub>4</sub><sup>2-</sup> bằng -2: x + 4·(-2) = -2 ⇒ S có số oxi hóa <strong>+6</strong>.'
+      },
+      {
+        id: 'c3_2', stage: 3, type: 'mcq',
+        prompt: 'Số oxi hóa của nguyên tử <strong>N</strong> trong ion ammonium (<strong>NH<sub>4</sub><sup>+</sup></strong>) là:',
+        formulaBefore: `<span class="chem-formula text-2xl font-black">[${oxEl('?', 'N', '', 'mystery')}${oxEl('+1', 'H', '4')}]<sup>+</sup></span>`,
+        formulaAfter: `<span class="chem-formula text-xl font-black">[${oxEl('-3', 'N')}${oxEl('+1', 'H', '4')}]<sup>+</sup></span>`,
+        options: ['-3', '+3', '+5', '-5'],
+        correct: '-3',
+        explain: 'Tổng số oxi hóa trong ion NH<sub>4</sub><sup>+</sup> bằng +1: x + 4·(+1) = +1 ⇒ N có số oxi hóa <strong>-3</strong>.'
+      },
+      {
+        id: 'c3_3', stage: 3, type: 'mcq',
+        prompt: 'Số oxi hóa của nguyên tử <strong>Cr</strong> trong ion dichromate (<strong>Cr<sub>2</sub>O<sub>7</sub><sup>2-</sup></strong>) và <strong>Mn</strong> trong ion permanganate (<strong>MnO<sub>4</sub><sup>-</sup></strong>) lần lượt là:',
+        formulaBefore: `<span class="chem-formula text-xl font-black">[${oxEl('?', 'Cr', '2', 'mystery')}${oxEl('-2', 'O', '7')}]<sup>2-</sup> &nbsp; [${oxEl('?', 'Mn', '', 'mystery')}${oxEl('-2', 'O', '4')}]<sup>-</sup></span>`,
+        formulaAfter: `<span class="chem-formula text-xl font-black">[${oxEl('+6', 'Cr', '2')}${oxEl('-2', 'O', '7')}]<sup>2-</sup> &nbsp; [${oxEl('+7', 'Mn')}${oxEl('-2', 'O', '4')}]<sup>-</sup></span>`,
+        options: ['+6 và +7', '+7 và +6', '+3 và +7', '+6 và +4'],
+        correct: '+6 và +7',
+        explain: 'Trong Cr<sub>2</sub>O<sub>7</sub><sup>2-</sup>: 2x - 14 = -2 ⇒ <strong>+6</strong>. Trong MnO<sub>4</sub><sup>-</sup>: y - 8 = -1 ⇒ <strong>+7</strong>.'
+      },
+      {
+        id: 'c3_4', stage: 3, type: 'mcq',
+        prompt: 'Số oxi hóa của nguyên tử <strong>P</strong> trong ion phosphate (<strong>PO<sub>4</sub><sup>3-</sup></strong>) và <strong>C</strong> trong ion carbonate (<strong>CO<sub>3</sub><sup>2-</sup></strong>) lần lượt là:',
+        formulaBefore: `<span class="chem-formula text-xl font-black">[${oxEl('?', 'P', '', 'mystery')}${oxEl('-2', 'O', '4')}]<sup>3-</sup> &nbsp; [${oxEl('?', 'C', '', 'mystery')}${oxEl('-2', 'O', '3')}]<sup>2-</sup></span>`,
+        formulaAfter: `<span class="chem-formula text-xl font-black">[${oxEl('+5', 'P')}${oxEl('-2', 'O', '4')}]<sup>3-</sup> &nbsp; [${oxEl('+4', 'C')}${oxEl('-2', 'O', '3')}]<sup>2-</sup></span>`,
+        options: ['+5 và +4', '+3 và +4', '+5 và +2', '+6 và +4'],
+        correct: '+5 và +4',
+        explain: 'Trong PO<sub>4</sub><sup>3-</sup>: x - 8 = -3 ⇒ <strong>+5</strong>. Trong CO<sub>3</sub><sup>2-</sup>: y - 6 = -2 ⇒ <strong>+4</strong>.'
+      },
+      {
+        id: 'c3_5', stage: 3, type: 'mcq',
+        prompt: 'Số oxi hóa của ion đơn nguyên tử sắt(III) (<strong>Fe<sup>3+</sup></strong>) là bao nhiêu?',
+        formulaBefore: `<span class="chem-formula text-2xl font-black">${oxEl('?', 'Fe', '', 'mystery')}<sup>3+</sup></span>`,
+        formulaAfter: `<span class="chem-formula text-xl font-black">${oxEl('+3', 'Fe')}<sup>3+</sup></span>`,
+        options: ['+3', '+2', '0', '-3'],
+        correct: '+3',
+        explain: 'Số oxi hóa của ion đơn nguyên tử bằng đúng điện tích của ion đó ⇒ Fe<sup>3+</sup> có số oxi hóa <strong>+3</strong>.'
+      },
+      {
+        id: 'c3_6', stage: 3, type: 'mcq',
+        prompt: 'Cách viết kí hiệu số oxi hóa nào dưới đây là <strong>ĐÚNG QUY TẮC</strong> (đặt thẳng trên đầu kí hiệu nguyên tố, dấu viết trước số viết sau)?',
+        formulaBefore: `<span class="text-sm font-extrabold text-cyan-300">📏 Phân biệt số oxi hóa (+2) và điện tích ion (2+)</span>`,
+        formulaAfter: `<span class="chem-formula text-xl font-black">${oxEl('+2', 'Ca')}${oxEl('-2', 'O')}</span>`,
+        options: [
+          'Viết +2 thẳng trên đầu kí hiệu Ca trong CaO',
+          'Viết 2+ thẳng trên đầu kí hiệu Ca trong CaO',
+          'Viết +0 thẳng trên đầu đơn chất O<sub>2</sub>',
+          'Viết -2 ở góc dưới bên phải kí hiệu O'
+        ],
+        correct: 'Viết +2 thẳng trên đầu kí hiệu Ca trong CaO',
+        explain: 'Quy tắc chuẩn GDPT 2018: Số oxi hóa viết <strong>dấu trước, số sau</strong> (+2, -2) đặt thẳng trên đầu kí hiệu nguyên tố (còn 2+ là điện tích ion).'
+      },
+      {
+        id: 'c3_7', stage: 3, type: 'mcq',
+        prompt: 'Phát hiện cách ghi kí hiệu số oxi hóa <strong>SAI QUY TẮC</strong> trong các phương án sau:',
+        formulaBefore: `<span class="text-sm font-extrabold text-rose-300">⚠️ Tìm lỗi kí hiệu số oxi hóa</span>`,
+        formulaAfter: `<span class="chem-formula text-xl font-black">${oxEl('+2', 'Mg')} &nbsp; ${oxEl('0', 'Cl', '2')}</span>`,
+        options: [
+          'Viết 2+ trên đầu nguyên tố Mg trong MgCl<sub>2</sub>',
+          'Viết +2 trên đầu nguyên tố Mg trong MgCl<sub>2</sub>',
+          'Viết -1 trên đầu nguyên tố Cl trong MgCl<sub>2</sub>',
+          'Viết 0 trên đầu đơn chất Cl<sub>2</sub>'
+        ],
+        correct: 'Viết 2+ trên đầu nguyên tố Mg trong MgCl<sub>2</sub>',
+        explain: '2+ là cách kí hiệu điện tích ion Mg<sup>2+</sup>; khi ghi số oxi hóa phải đặt <strong>+2</strong> thẳng trên đầu kí hiệu Mg.'
+      }
+    ];
+
+    // CHẶNG 4 (4 câu): Sắp xếp trật tự số oxi hóa tăng dần (1 -> 2 -> 3 -> 4) cho Nitrogen, Sulfur, Chlorine, Manganese
+    const POOL_STAGE_4 = [
+      {
+        id: 'c4_1', stage: 4, type: 'order',
+        elementName: 'Nitrogen (N)',
+        prompt: 'Chạm lần lượt 4 thẻ để xếp vào các ô bậc thang <strong>1 → 2 → 3 → 4</strong> theo chiều <strong>TĂNG DẦN số oxi hóa của Nitrogen (N)</strong>:',
+        items: [
+          { id: 'NH4', raw: 'NH<sub>4</sub><sup>+</sup>', solved: `[${oxEl('-3', 'N')}${oxEl('+1', 'H', '4')}]<sup>+</sup>` },
+          { id: 'N2',  raw: 'N<sub>2</sub>',             solved: `${oxEl('0', 'N', '2')}` },
+          { id: 'NO2', raw: 'NO<sub>2</sub>',            solved: `${oxEl('+4', 'N')}${oxEl('-2', 'O', '2')}` },
+          { id: 'HNO3',raw: 'HNO<sub>3</sub>',           solved: `${oxEl('+1', 'H')}${oxEl('+5', 'N')}${oxEl('-2', 'O', '3')}` }
+        ],
+        correctOrder: ['NH4', 'N2', 'NO2', 'HNO3'],
+        explain: 'Thứ tự tăng dần số oxi hóa của N: NH<sub>4</sub><sup>+</sup> (<strong>-3</strong>) &lt; N<sub>2</sub> (<strong>0</strong>) &lt; NO<sub>2</sub> (<strong>+4</strong>) &lt; HNO<sub>3</sub> (<strong>+5</strong>).'
+      },
+      {
+        id: 'c4_2', stage: 4, type: 'order',
+        elementName: 'Sulfur (S)',
+        prompt: 'Chạm lần lượt 4 thẻ để xếp vào các ô bậc thang <strong>1 → 2 → 3 → 4</strong> theo chiều <strong>TĂNG DẦN số oxi hóa của Sulfur (S)</strong>:',
+        items: [
+          { id: 'H2S', raw: 'H<sub>2</sub>S',              solved: `${oxEl('+1', 'H', '2')}${oxEl('-2', 'S')}` },
+          { id: 'S',   raw: 'S',                           solved: `${oxEl('0', 'S')}` },
+          { id: 'SO2', raw: 'SO<sub>2</sub>',              solved: `${oxEl('+4', 'S')}${oxEl('-2', 'O', '2')}` },
+          { id: 'SO4', raw: 'SO<sub>4</sub><sup>2-</sup>', solved: `[${oxEl('+6', 'S')}${oxEl('-2', 'O', '4')}]<sup>2-</sup>` }
+        ],
+        correctOrder: ['H2S', 'S', 'SO2', 'SO4'],
+        explain: 'Thứ tự tăng dần số oxi hóa của S: H<sub>2</sub>S (<strong>-2</strong>) &lt; S (<strong>0</strong>) &lt; SO<sub>2</sub> (<strong>+4</strong>) &lt; SO<sub>4</sub><sup>2-</sup> (<strong>+6</strong>).'
+      },
+      {
+        id: 'c4_3', stage: 4, type: 'order',
+        elementName: 'Chlorine (Cl)',
+        prompt: 'Chạm lần lượt 4 thẻ để xếp vào các ô bậc thang <strong>1 → 2 → 3 → 4</strong> theo chiều <strong>TĂNG DẦN số oxi hóa của Chlorine (Cl)</strong>:',
+        items: [
+          { id: 'Cl_m', raw: 'Cl<sup>-</sup>',       solved: `${oxEl('-1', 'Cl')}<sup>-</sup>` },
+          { id: 'Cl2',  raw: 'Cl<sub>2</sub>',       solved: `${oxEl('0', 'Cl', '2')}` },
+          { id: 'ClO',  raw: 'ClO<sup>-</sup>',      solved: `[${oxEl('+1', 'Cl')}${oxEl('-2', 'O')}]<sup>-</sup>` },
+          { id: 'KClO3',raw: 'KClO<sub>3</sub>',     solved: `${oxEl('+1', 'K')}${oxEl('+5', 'Cl')}${oxEl('-2', 'O', '3')}` }
+        ],
+        correctOrder: ['Cl_m', 'Cl2', 'ClO', 'KClO3'],
+        explain: 'Thứ tự tăng dần số oxi hóa của Cl: Cl<sup>-</sup> (<strong>-1</strong>) &lt; Cl<sub>2</sub> (<strong>0</strong>) &lt; ClO<sup>-</sup> (<strong>+1</strong>) &lt; KClO<sub>3</sub> (<strong>+5</strong>).'
+      },
+      {
+        id: 'c4_4', stage: 4, type: 'order',
+        elementName: 'Manganese (Mn)',
+        prompt: 'Chạm lần lượt 4 thẻ để xếp vào các ô bậc thang <strong>1 → 2 → 3 → 4</strong> theo chiều <strong>TĂNG DẦN số oxi hóa của Manganese (Mn)</strong>:',
+        items: [
+          { id: 'Mn',   raw: 'Mn',                          solved: `${oxEl('0', 'Mn')}` },
+          { id: 'Mn2p', raw: 'Mn<sup>2+</sup>',             solved: `${oxEl('+2', 'Mn')}<sup>2+</sup>` },
+          { id: 'MnO2', raw: 'MnO<sub>2</sub>',             solved: `${oxEl('+4', 'Mn')}${oxEl('-2', 'O', '2')}` },
+          { id: 'MnO4', raw: 'MnO<sub>4</sub><sup>-</sup>', solved: `[${oxEl('+7', 'Mn')}${oxEl('-2', 'O', '4')}]<sup>-</sup>` }
+        ],
+        correctOrder: ['Mn', 'Mn2p', 'MnO2', 'MnO4'],
+        explain: 'Thứ tự tăng dần số oxi hóa của Mn: Mn (<strong>0</strong>) &lt; Mn<sup>2+</sup> (<strong>+2</strong>) &lt; MnO<sub>2</sub> (<strong>+4</strong>) &lt; MnO<sub>4</sub><sup>-</sup> (<strong>+7</strong>).'
+      }
+    ];
+
+    /* =========================================================================
+       5. TRẠNG THÁI ỨNG DỤNG & ĐỒNG BỘ THỜI GIAN THỰC
+       ========================================================================= */
+    const QUESTION_SECONDS = 20;
+    let qTimerInterval = null;
+    let roomListener = null;
+    let botInterval = null;
+
+    let state = {
+      screen: 'lobby', // 'lobby' | 'waiting' | 'countdown' | 'stage_intro' | 'play' | 'result'
+      pin: '',
+      role: 'player1', // 'player1' | 'player2'
+      p1Name: '',
+      p2Name: '',
+      vsBot: false,
+      countdown: 3,
+
+      deck: [],
+      qIdx: 0, // 0..15
+      timeLeft: QUESTION_SECONDS,
+      qStartMs: 0,
+      locked: false,
+      feedback: null,
+
+      // Dữ liệu tương tác Chặng 2 (mảng giá trị 1 hoặc 2 ô) & Chặng 4 (mảng 4 id bậc thang)
+      kpInputs: [''],
+      kpActiveSlot: 0,
+      ladderSlots: [null, null, null, null],
+
+      // Kết quả của bản thân
+      myScore: 0,
+      myStagePts: [0, 0, 0, 0],
+      myCorrect: 0,
+      myTotalSec: 0,
+      myDone: false,
+
+      // Kết quả đối thủ
+      oppScore: 0,
+      oppStagePts: [0, 0, 0, 0],
+      oppCorrect: 0,
+      oppTotalSec: 0,
+      oppQIdx: 0,
+      oppDone: false
+    };
+
+    function shuffleList(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function create16QuestionDeck() {
+      const s1 = shuffleList(POOL_STAGE_1).slice(0, 4).map(q => ({ ...q, shuffledOptions: shuffleList(q.options) }));
+      const s2 = shuffleList(POOL_STAGE_2).slice(0, 4);
+      const s3 = shuffleList(POOL_STAGE_3).slice(0, 4).map(q => ({ ...q, shuffledOptions: shuffleList(q.options) }));
+      const s4 = shuffleList(POOL_STAGE_4).slice(0, 4).map(q => ({ ...q, shuffledItems: shuffleList(q.items) }));
+      return [...s1, ...s2, ...s3, ...s4];
+    }
+
+    function genPin6() {
+      return String(Math.floor(100000 + Math.random() * 900000));
+    }
+
+    function clearTimers() {
+      if (qTimerInterval) {
+        clearInterval(qTimerInterval);
+        qTimerInterval = null;
+      }
+      if (botInterval) {
+        clearInterval(botInterval);
+        botInterval = null;
+      }
+    }
+
+    function detachRoomListener() {
+      if (roomListener) {
+        roomListener();
+        roomListener = null;
+      }
+    }
+
+    function resetStats() {
+      clearTimers();
+      state.qIdx = 0;
+      state.timeLeft = QUESTION_SECONDS;
+      state.locked = false;
+      state.feedback = null;
+      state.kpInputs = [''];
+      state.kpActiveSlot = 0;
+      state.ladderSlots = [null, null, null, null];
+
+      state.myScore = 0;
+      state.myStagePts = [0, 0, 0, 0];
+      state.myCorrect = 0;
+      state.myTotalSec = 0;
+      state.myDone = false;
+
+      state.oppScore = 0;
+      state.oppStagePts = [0, 0, 0, 0];
+      state.oppCorrect = 0;
+      state.oppTotalSec = 0;
+      state.oppQIdx = 0;
+      state.oppDone = false;
+    }
+
+    /* =========================================================================
+       6. CẬP NHẬT THANH HUD TRỰC TIẾP
+       ========================================================================= */
+    function updateHUD() {
+      const hud = document.getElementById('hud-bar');
+      if (state.screen !== 'play' && state.screen !== 'stage_intro') {
+        hud.classList.add('hidden');
+        return;
+      }
+      hud.classList.remove('hidden');
+
+      const curSt = Math.floor(state.qIdx / 4) + 1;
+      const curQInSt = (state.qIdx % 4) + 1;
+
+      const myDisplayName = state.role === 'player1' ? state.p1Name : state.p2Name;
+      const oppDisplayName = state.role === 'player1' ? state.p2Name : state.p1Name;
+
+      document.getElementById('hud-p1-name').textContent = myDisplayName || 'Bạn';
+      document.getElementById('hud-p1-score').textContent = `${state.myScore}đ`;
+      document.getElementById('hud-p1-correct').textContent = `✓${state.myCorrect}/16`;
+      document.getElementById('hud-p1-prog').textContent = `C${curSt} • ${curQInSt}/4`;
+
+      document.getElementById('hud-p2-name').textContent = oppDisplayName || 'Đối thủ';
+      document.getElementById('hud-p2-score').textContent = `${state.oppScore}đ`;
+      document.getElementById('hud-p2-correct').textContent = `✓${state.oppCorrect}/16`;
+      if (state.oppDone) {
+        document.getElementById('hud-p2-prog').textContent = '✓ Xong';
+      } else {
+        const oppSt = Math.min(4, Math.floor(state.oppQIdx / 4) + 1);
+        const oppQ = (state.oppQIdx % 4) + 1;
+        document.getElementById('hud-p2-prog').textContent = `C${oppSt} • ${oppQ}/4`;
+      }
+
+      document.getElementById('hud-stage-tag').textContent = `Chặng ${curSt}/4`;
+      const secCeil = Math.ceil(state.timeLeft);
+      const timerEl = document.getElementById('hud-timer');
+      timerEl.textContent = `${secCeil}s`;
+
+      const pct = Math.max(0, Math.min(100, (state.timeLeft / QUESTION_SECONDS) * 100));
+      document.getElementById('hud-time-fill').style.width = `${pct}%`;
+
+      if (secCeil <= 5 && state.screen === 'play' && !state.locked) {
+        timerEl.className = 'w-12 h-10 rounded-xl bg-rose-950 border-2 border-rose-400 flex items-center justify-center font-display font-black text-base text-rose-300 shadow animate-pulse';
+      } else {
+        timerEl.className = 'w-12 h-10 rounded-xl bg-slate-900 border-2 border-amber-400 flex items-center justify-center font-display font-black text-base text-amber-300 shadow';
+      }
+
+      for (let i = 1; i <= 4; i++) {
+        const bar = document.getElementById(`st-bar-${i}`);
+        if (i < curSt) bar.className = 'h-1.5 rounded-full bg-emerald-400';
+        else if (i === curSt) bar.className = 'h-1.5 rounded-full bg-amber-400';
+        else bar.className = 'h-1.5 rounded-full bg-slate-700';
+      }
+    }
+
+    /* =========================================================================
+       7. MÀN HÌNH SẢNH CHỜ (TẠO MÃ PIN TỨC THÌ HOẶC NHẬP MÃ PIN VÀO PHÒNG)
+       ========================================================================= */
+    function renderLobby() {
+      const root = document.getElementById('app-root');
+      root.innerHTML = `
+        <div class="glass-box rounded-3xl p-5 animate-pop space-y-4">
+          <div class="text-center">
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40 font-extrabold text-xs mb-2">
+              <span>⚔️</span> HÓA HỌC 10 (GDPT 2018) • SONG ĐẤU 2 ĐIỆN THOẠI
+            </div>
+
+            <div id="server-banner" class="text-[11px] font-extrabold text-emerald-300 mb-2">
+              ${connectionBannerText}
+            </div>
+
+            <h1 class="font-display font-black text-2xl sm:text-[26px] text-white leading-tight">
+              SONG ĐẤU SỐ OXI HÓA ONLINE:<br/>
+              <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-orange-400 to-cyan-300">
+                CHINH PHỤC 4 CHẶNG ĐẤU
+              </span>
+            </h1>
+
+            <p class="text-slate-300 text-xs sm:text-sm font-medium mt-1.5 leading-relaxed">
+              Tạo phòng lấy <strong>mã PIN 6 số</strong> cho bạn bên cạnh nhập vào trên điện thoại khác để cùng song đấu 16 câu (<strong>+100đ</strong> chuẩn xác + tối đa <strong>+50đ</strong> tốc độ)!
+            </p>
+          </div>
+
+          <!-- Lộ trình 4 chặng -->
+          <div class="bg-slate-950/90 rounded-2xl p-3 border border-slate-800 space-y-1.5 text-xs font-bold text-slate-200">
+            <div class="text-[11px] font-black uppercase tracking-wider text-cyan-300 mb-1">
+              🗺️ 4 Chặng Đấu Đồng Bộ (16 Câu • 20s/Câu)
+            </div>
+            <div class="flex justify-between bg-slate-900 px-3 py-1.5 rounded-xl">
+              <span>⚡ Chặng 1: Khởi Động Tốc Độ (Đơn chất & Quy tắc)</span>
+              <span class="text-amber-300 font-black">4 câu</span>
+            </div>
+            <div class="flex justify-between bg-slate-900 px-3 py-1.5 rounded-xl">
+              <span>🎛️ Chặng 2: Giải Mã Hợp Chất (Bàn phím ảo)</span>
+              <span class="text-amber-300 font-black">4 câu</span>
+            </div>
+            <div class="flex justify-between bg-slate-900 px-3 py-1.5 rounded-xl">
+              <span>🧪 Chặng 3: Chinh Phục Ion & Kí Hiệu Chuẩn</span>
+              <span class="text-amber-300 font-black">4 câu</span>
+            </div>
+            <div class="flex justify-between bg-slate-900 px-3 py-1.5 rounded-xl">
+              <span>🏆 Chặng 4: Bứt Phá Về Đích (Xếp bậc thang)</span>
+              <span class="text-amber-300 font-black">4 câu</span>
+            </div>
+          </div>
+
+          <!-- Nhập tên học sinh -->
+          <div>
+            <label for="input-student-name" class="block text-xs sm:text-sm font-extrabold text-slate-200 mb-1.5">
+              ✍️ Nhập họ tên / biệt danh thi đấu của bạn <span class="text-rose-400">*</span>
+            </label>
+            <input id="input-student-name" type="text" placeholder="VD: Nguyễn Minh Anh - 10A1"
+              value="${escapeAttr(state.role === 'player1' ? state.p1Name : state.p2Name)}"
+              class="w-full px-4 py-3 rounded-xl bg-slate-900 border-2 border-slate-700 focus:border-amber-400 focus:outline-none text-white font-bold text-base" />
+          </div>
+
+          <!-- Nút Tạo Phòng Thách Đấu (Sinh PIN 6 số tức thì) -->
+          <button type="button" onclick="handleCreateRoom()"
+            class="arena-btn w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 hover:brightness-110 text-slate-950 font-black text-base shadow-lg shadow-orange-500/25 flex items-center justify-center gap-2">
+            <span>🔥 TẠO PHÒNG THÁCH ĐẤU</span>
+          </button>
+
+          <!-- Nhập mã PIN 6 số của bạn bè -->
+          <div class="p-3.5 rounded-2xl bg-slate-900/95 border border-cyan-500/40 space-y-2.5">
+            <label for="input-room-pin" class="block text-xs font-black uppercase tracking-wider text-cyan-300">
+              📲 Hoặc Nhập Mã PIN 6 Số Của Đối Thủ Để Vào Phòng:
+            </label>
+            <div class="flex items-stretch gap-2">
+              <input id="input-room-pin" type="tel" inputmode="numeric" maxlength="6" placeholder="000000"
+                class="flex-1 min-w-0 px-3 py-3 rounded-xl bg-slate-950 border-2 border-cyan-500/50 focus:border-cyan-300 focus:outline-none text-center font-display font-black text-xl tracking-[0.2em] text-cyan-300" />
+              <button type="button" onclick="handleJoinRoom()"
+                class="arena-btn px-5 py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black text-sm sm:text-base flex-shrink-0 shadow">
+                VÀO PHÒNG ➡️
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function readStudentName() {
+      const name = document.getElementById('input-student-name')?.value.trim();
+      if (!name) {
+        showToast('Bạn hãy nhập <strong>tên của mình</strong> trước khi tạo hoặc vào phòng nhé!', '✍️');
+        return null;
+      }
+      return name;
+    }
+
+    /* =========================================================================
+       8. TẠO PHÒNG MÃ PIN 6 SỐ TỨC THÌ & KẾT NỐI REALTIME 2 ĐIỆN THOẠI
+       ========================================================================= */
+    window.handleCreateRoom = async function() {
+      const name = readStudentName();
+      if (!name) return;
+
+      unlockAudio();
+      sfxClick();
+      detachRoomListener();
+      resetStats();
+
+      // 1. Sinh ngay mã PIN 6 số & bộ đề 16 câu, chuyển lập tức sang màn hình phòng chờ (KHÔNG CHỜ AWAIT)
+      const pin = genPin6();
+      const deck = create16QuestionDeck();
+
+      state.pin = pin;
+      state.role = 'player1';
+      state.p1Name = name;
+      state.p2Name = '';
+      state.vsBot = false;
+      state.deck = deck;
+      state.screen = 'waiting';
+      render();
+
+      // 2. Ghi phòng lên Firestore ở chế độ nền
+      try {
+        if (!firebaseConnected || !db || !currentUser) {
+          await initFirebaseSafe();
+        }
+        if (firebaseConnected && db && currentUser) {
+          const roomRef = getRoomRef(pin);
+          await setDoc(roomRef, {
+            pin,
+            status: 'waiting',
+            createdAt: Date.now(),
+            deckJson: JSON.stringify(deck),
+            player1: {
+              uid: currentUser.uid,
+              name,
+              score: 0,
+              stagePts: [0, 0, 0, 0],
+              correct: 0,
+              totalSec: 0,
+              qIdx: 0,
+              done: false
+            },
+            player2: null
+          });
+          listenRoomUpdates(pin);
+        } else {
+          const statusEl = document.getElementById('waiting-live-status');
+          if (statusEl) {
+            statusEl.innerHTML = '🟡 Chế độ Offline / 1 Máy: Bấm nút <strong>Đấu Ngay Với Bot AI</strong> bên dưới để bắt đầu!';
+          }
+        }
+      } catch (err) {
+        console.warn('Ghi Firestore nền thất bại, dùng chế độ Bot AI dự phòng:', err);
+        firebaseConnected = false;
+        const statusEl = document.getElementById('waiting-live-status');
+        if (statusEl) {
+          statusEl.innerHTML = '🟡 Kết nối mạng hạn chế: Bấm nút <strong>Đấu Ngay Với Bot AI</strong> bên dưới để thi đấu ngay!';
+        }
+      }
+    };
+
+    window.handleJoinRoom = async function() {
+      const name = readStudentName();
+      if (!name) return;
+
+      const pinInput = document.getElementById('input-room-pin')?.value.trim();
+      if (!pinInput || !/^\d{6}$/.test(pinInput)) {
+        showToast('Vui lòng nhập chính xác <strong>mã PIN gồm 6 chữ số</strong> của bạn bên cạnh!', '🔢');
+        return;
+      }
+
+      unlockAudio();
+      sfxClick();
+
+      if (!firebaseConnected || !db || !currentUser) {
+        await initFirebaseSafe();
+        if (!firebaseConnected) {
+          showToast('Hiện không có kết nối mạng 2 máy. Bạn hãy bấm <strong>Tạo Phòng Thách Đấu</strong> rồi chọn <strong>Đấu Ngay Với Bot AI</strong> nhé!', '🤖');
+          return;
+        }
+      }
+
+      try {
+        const roomRef = getRoomRef(pinInput);
+        const snap = await getDoc(roomRef);
+
+        if (!snap.exists()) {
+          showToast(`Không tìm thấy phòng có mã PIN <strong>${pinInput}</strong>. Hãy kiểm tra lại mã số nhé!`, '🔍');
+          return;
+        }
+
+        const data = snap.data();
+        if (data.status !== 'waiting' && data.player2 && data.player2.uid !== currentUser.uid) {
+          showToast('Phòng này đã đủ 2 đấu thủ rồi! Hãy tạo mã PIN mới nhé!', '🚫');
+          return;
+        }
+
+        const sharedDeck = JSON.parse(data.deckJson);
+        detachRoomListener();
+        resetStats();
+
+        state.pin = pinInput;
+        state.role = 'player2';
+        state.p1Name = data.player1?.name || 'Đấu thủ 1';
+        state.p2Name = name;
+        state.vsBot = false;
+        state.deck = sharedDeck;
+
+        await updateDoc(roomRef, {
+          status: 'playing',
+          startedAt: Date.now(),
+          player2: {
+            uid: currentUser.uid,
+            name,
+            score: 0,
+            stagePts: [0, 0, 0, 0],
+            correct: 0,
+            totalSec: 0,
+            qIdx: 0,
+            done: false
+          }
+        });
+
+        listenRoomUpdates(pinInput);
+        startSyncCountdown();
+      } catch (err) {
+        console.warn('Lỗi vào phòng:', err);
+        showToast('Không thể tham gia phòng lúc này. Bạn hãy tạo phòng để đấu với Bot AI nhé!', '⚠️');
+      }
+    };
+
+    function listenRoomUpdates(pin) {
+      detachRoomListener();
+      if (!firebaseConnected || !db || !currentUser) return;
+
+      const roomRef = getRoomRef(pin);
+      roomListener = onSnapshot(roomRef, (docSnap) => {
+        if (!docSnap.exists()) return;
+        const data = docSnap.data();
+
+        const oppData = state.role === 'player1' ? data.player2 : data.player1;
+        if (oppData) {
+          if (state.role === 'player1') state.p2Name = oppData.name || 'Đấu thủ 2';
+          else state.p1Name = oppData.name || 'Đấu thủ 1';
+
+          state.oppScore = oppData.score || 0;
+          state.oppStagePts = oppData.stagePts || [0, 0, 0, 0];
+          state.oppCorrect = oppData.correct || 0;
+          state.oppTotalSec = oppData.totalSec || 0;
+          state.oppQIdx = oppData.qIdx || 0;
+          state.oppDone = Boolean(oppData.done);
+        }
+
+        // Khi Player 1 đang ở phòng chờ và Player 2 vừa vào phòng -> đồng bộ đếm ngược 3 - 2 - 1
+        if (state.screen === 'waiting' && data.status === 'playing' && data.player2) {
+          startSyncCountdown();
+          return;
+        }
+
+        if (state.screen === 'play' || state.screen === 'stage_intro') {
+          updateHUD();
+        } else if (state.screen === 'result') {
+          renderResult();
+        }
+      }, (error) => {
+        console.warn('Lỗi lắng nghe Firestore:', error);
+      });
+    }
+
+    async function pushMyStateToCloud() {
+      if (state.vsBot || !firebaseConnected || !db || !currentUser || !state.pin) return;
+      try {
+        const roomRef = getRoomRef(state.pin);
+        const key = state.role === 'player1' ? 'player1' : 'player2';
+        const patch = {
+          [`${key}.score`]: state.myScore,
+          [`${key}.stagePts`]: state.myStagePts,
+          [`${key}.correct`]: state.myCorrect,
+          [`${key}.totalSec`]: +state.myTotalSec.toFixed(1),
+          [`${key}.qIdx`]: state.qIdx,
+          [`${key}.done`]: state.myDone
+        };
+        if (state.myDone && state.oppDone) {
+          patch.status = 'finished';
+        }
+        await updateDoc(roomRef, patch);
+      } catch (e) {
+        console.warn('Đồng bộ điểm tạm gián đoạn:', e);
+      }
+    }
+
+    /* =========================================================================
+       9. CHẾ ĐỘ ĐẤU NGAY VỚI BOT AI (KHI CHƠI 1 MÁY / OFFLINE)
+       ========================================================================= */
+    window.startVsBotAI = function() {
+      unlockAudio();
+      sfxClick();
+      detachRoomListener();
+      resetStats();
+
+      state.role = 'player1';
+      state.vsBot = true;
+      state.p2Name = 'Bot Hóa Học AI 🤖';
+      if (!state.deck || state.deck.length === 0) {
+        state.deck = create16QuestionDeck();
+      }
+
+      runBotProgress();
+      startSyncCountdown();
+    };
+
+    function runBotProgress() {
+      if (botInterval) clearInterval(botInterval);
+      botInterval = setInterval(() => {
+        if (state.oppDone) {
+          clearInterval(botInterval);
+          botInterval = null;
+          return;
+        }
+        if (state.screen !== 'play' && state.screen !== 'stage_intro' && state.screen !== 'result') {
+          return;
+        }
+
+        const stIdx = Math.min(3, Math.floor(state.oppQIdx / 4));
+        const botTime = +(4.5 + Math.random() * 5.0).toFixed(1);
+        const botRight = Math.random() < 0.81;
+
+        state.oppTotalSec = +(state.oppTotalSec + botTime).toFixed(1);
+        if (botRight) {
+          const speedBonus = Math.max(5, Math.min(50, Math.round(((QUESTION_SECONDS - botTime) / QUESTION_SECONDS) * 50)));
+          const pts = 100 + speedBonus;
+          state.oppScore += pts;
+          state.oppStagePts[stIdx] += pts;
+          state.oppCorrect++;
+        }
+
+        if (state.oppQIdx < 15) {
+          state.oppQIdx++;
+        } else {
+          state.oppDone = true;
+          clearInterval(botInterval);
+          botInterval = null;
+        }
+
+        if (state.screen === 'play' || state.screen === 'stage_intro') {
+          updateHUD();
+        } else if (state.screen === 'result') {
+          renderResult();
+        }
+      }, 6500);
+    }
+
+    /* =========================================================================
+       10. MÀN HÌNH PHÒNG CHỜ MÃ PIN & ĐẾM NGƯỢC 3 - 2 - 1
+       ========================================================================= */
+    function renderWaitingRoom() {
+      const root = document.getElementById('app-root');
+      root.innerHTML = `
+        <div class="glass-box rounded-3xl p-5 animate-pop text-center space-y-4">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 font-extrabold text-xs">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+            PHÒNG THÁCH ĐẤU ĐÃ MỞ
+          </div>
+
+          <div>
+            <div class="text-xs font-extrabold uppercase tracking-wider text-slate-300 mb-2">
+              Mã PIN phòng của bạn:
+            </div>
+            <div class="bg-slate-950 border-2 border-amber-400 rounded-2xl py-4 px-6 shadow-xl inline-block">
+              <div class="font-display font-black text-4xl sm:text-5xl tracking-[0.22em] text-amber-300 pl-2">
+                ${state.pin}
+              </div>
+            </div>
+          </div>
+
+          <!-- Nút Sao Chép Mã PIN lớn rõ -->
+          <button type="button" onclick="copyPinCode()"
+            class="arena-btn w-full py-3.5 px-5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-base flex items-center justify-center gap-2 shadow-lg">
+            <span>📋 SAO CHÉP MÃ PIN</span>
+          </button>
+
+          <p id="waiting-live-status" class="text-xs sm:text-sm font-bold text-emerald-300 bg-slate-900/90 p-3 rounded-xl border border-slate-700 leading-relaxed">
+            🟢 Đã sẵn sàng - Đang chờ đối thủ nhập mã PIN <strong>${state.pin}</strong>...
+          </p>
+
+          <!-- Trạng thái 2 vị trí -->
+          <div class="grid grid-cols-2 gap-2.5 text-left">
+            <div class="p-3 rounded-2xl bg-amber-950/60 border border-amber-400/50">
+              <div class="text-[11px] font-black text-amber-300">⚡ NGƯỜI CHƠI 1</div>
+              <div class="font-extrabold text-sm text-white truncate mt-0.5">${escapeHTML(state.p1Name)}</div>
+              <div class="text-[11px] font-bold text-emerald-300 mt-0.5">✓ Đã sẵn sàng</div>
+            </div>
+
+            <div class="p-3 rounded-2xl bg-slate-900 border border-dashed border-cyan-400/60 flex flex-col justify-center">
+              <div class="text-[11px] font-black text-cyan-300">🎯 NGƯỜI CHƠI 2</div>
+              <div class="text-xs font-bold text-slate-300 mt-1 animate-pulse">Đang chờ vào phòng...</div>
+            </div>
+          </div>
+
+          <!-- Nút phụ nổi bật: Đấu Ngay Với Bot AI -->
+          <button type="button" onclick="startVsBotAI()"
+            class="arena-btn w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-cyan-500 to-indigo-600 hover:brightness-110 text-white font-black text-sm sm:text-base shadow-lg flex items-center justify-center gap-2">
+            <span>🤖 Đấu Ngay Với Bot AI (Nếu chơi 1 máy / Offline)</span>
+          </button>
+
+          <button type="button" onclick="goBackLobby()"
+            class="arena-btn w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-300 font-bold text-xs sm:text-sm">
+            ← Quay lại Sảnh Chờ
+          </button>
+        </div>
+      `;
+    }
+
+    window.copyPinCode = function() {
+      sfxClick();
+      const inp = document.createElement('input');
+      inp.value = state.pin;
+      document.body.appendChild(inp);
+      inp.select();
+      document.execCommand('copy');
+      document.body.removeChild(inp);
+      showToast(`Đã sao chép mã PIN <strong>${state.pin}</strong>! Gửi cho bạn bên cạnh nhập vào ngay nhé!`, '📋');
+    };
+
+    window.goBackLobby = function() {
+      sfxClick();
+      clearTimers();
+      detachRoomListener();
+      state.screen = 'lobby';
+      render();
+    };
+
+    function startSyncCountdown() {
+      state.screen = 'countdown';
+      state.countdown = 3;
+      sfxCount();
+      render();
+
+      const timer = setInterval(() => {
+        state.countdown--;
+        if (state.countdown > 0) {
+          sfxCount();
+          render();
+        } else {
+          clearInterval(timer);
+          sfxGo();
+          openStageIntro(1);
+        }
+      }, 850);
+    }
+
+    function renderCountdown() {
+      const root = document.getElementById('app-root');
+      root.innerHTML = `
+        <div class="glass-box rounded-3xl p-6 animate-pop text-center space-y-4">
+          <div class="text-xs font-black uppercase tracking-widest text-emerald-300">
+            🔥 HAI ĐẤU THỦ ĐÃ SẴN SÀNG!
+          </div>
+          <div class="font-extrabold text-base sm:text-lg text-white">
+            ${escapeHTML(state.p1Name)} <span class="text-amber-400 font-black mx-1">VS</span> ${escapeHTML(state.p2Name)}
+          </div>
+          <div class="w-28 h-28 mx-auto rounded-full bg-gradient-to-br from-amber-400 to-rose-600 flex items-center justify-center shadow-2xl border-4 border-white">
+            <span class="font-display font-black text-6xl text-slate-950">${state.countdown}</span>
+          </div>
+          <p class="text-sm font-bold text-slate-300">Đồng bộ xuất phát Chặng 1/4...</p>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       11. CHUYỂN CHẶNG & THI ĐẤU 16 CÂU (4 CHẶNG x 4 CÂU)
+       ========================================================================= */
+    function openStageIntro(stageNum) {
+      if (qTimerInterval) {
+        clearInterval(qTimerInterval);
+        qTimerInterval = null;
+      }
+      state.screen = 'stage_intro';
+      render();
+
+      setTimeout(() => {
+        if (state.screen === 'stage_intro') {
+          state.screen = 'play';
+          beginQuestion();
+        }
+      }, 1650);
+    }
+
+    function renderStageIntro() {
+      const stNum = Math.floor(state.qIdx / 4) + 1;
+      const info = STAGE_INFO[stNum - 1];
+      const root = document.getElementById('app-root');
+      root.innerHTML = `
+        <div class="rounded-3xl p-6 bg-gradient-to-br ${info.grad} text-white text-center shadow-2xl border-2 border-white/30 animate-pop space-y-3">
+          <div class="text-5xl animate-bounce">${info.icon}</div>
+          <div class="inline-block px-3.5 py-1 rounded-full bg-black/25 text-xs font-black uppercase tracking-wider">
+            BẮT ĐẦU CHẶNG ${stNum}/4
+          </div>
+          <h2 class="font-display font-black text-2xl leading-tight">${info.title}</h2>
+          <p class="text-sm font-bold text-white/90">${info.desc} • 20s / câu</p>
+        </div>
+      `;
+    }
+
+    function beginQuestion() {
+      if (qTimerInterval) {
+        clearInterval(qTimerInterval);
+        qTimerInterval = null;
+      }
+      const q = state.deck[state.qIdx];
+      state.timeLeft = QUESTION_SECONDS;
+      state.qStartMs = Date.now();
+      state.locked = false;
+      state.feedback = null;
+
+      if (q.type === 'keypad') {
+        state.kpInputs = Array(q.slotsCount || 1).fill('');
+        state.kpActiveSlot = 0;
+      } else if (q.type === 'order') {
+        state.ladderSlots = [null, null, null, null];
+      }
+
+      render();
+
+      qTimerInterval = setInterval(() => {
+        if (state.screen !== 'play' || state.locked) {
+          clearInterval(qTimerInterval);
+          qTimerInterval = null;
+          return;
+        }
+        const elapsed = (Date.now() - state.qStartMs) / 1000;
+        state.timeLeft = Math.max(0, +(QUESTION_SECONDS - elapsed).toFixed(1));
+        updateHUD();
+
+        if (state.timeLeft <= 0) {
+          clearInterval(qTimerInterval);
+          qTimerInterval = null;
+          onQuestionTimeout();
+        }
+      }, 100);
+    }
+
+    function renderPlayScreen() {
+      const q = state.deck[state.qIdx];
+      const stNum = Math.floor(state.qIdx / 4) + 1;
+      const qInSt = (state.qIdx % 4) + 1;
+      const info = STAGE_INFO[stNum - 1];
+
+      let bodyHTML = '';
+
+      // --- CHẶNG 1 & CHẶNG 3: TRẮC NGHIỆM 4 LỰA CHỌN LỚN ---
+      if (q.type === 'mcq') {
+        bodyHTML = `
+          <div class="bg-slate-900 rounded-2xl p-3.5 border border-slate-700 flex items-center justify-center min-h-[82px]">
+            ${state.locked && q.formulaAfter ? q.formulaAfter : q.formulaBefore}
+          </div>
+
+          <p class="font-extrabold text-slate-900 text-base leading-relaxed">
+            ${q.prompt}
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+            ${q.shuffledOptions.map(opt => {
+              let cls = 'bg-slate-50 border-slate-200 text-slate-900 hover:bg-amber-50 hover:border-amber-400';
+              if (state.locked) {
+                if (opt === q.correct) cls = 'bg-emerald-600 border-emerald-600 text-white shadow-md';
+                else if (state.feedback && state.feedback.chosen === opt) cls = 'bg-rose-600 border-rose-600 text-white';
+                else cls = 'bg-slate-100 border-slate-200 text-slate-400 opacity-65';
+              }
+              return `
+                <button type="button" onclick="pickMCQ('${escapeAttr(opt)}')" ${state.locked ? 'disabled' : ''}
+                  class="arena-btn w-full py-3.5 px-4 rounded-2xl border-2 font-display font-black text-base flex items-center justify-center text-center ${cls}">
+                  <span>${opt}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      // --- CHẶNG 2: BÀN PHÍM SỐ OXI HÓA ẢO TÍCH HỢP SẴN ---
+      if (q.type === 'keypad') {
+        const displayVals = state.locked ? q.correctValues : state.kpInputs;
+        const curSlotVal = state.kpInputs[state.kpActiveSlot] || '';
+
+        bodyHTML = `
+          <div class="bg-slate-900 rounded-2xl p-4 border border-amber-400/50 flex items-center justify-center min-h-[88px]">
+            ${q.renderFormula(displayVals, state.kpActiveSlot, state.locked)}
+          </div>
+
+          <p class="font-extrabold text-slate-900 text-base leading-relaxed">
+            ${q.prompt}
+          </p>
+
+          ${q.slotsCount === 2 && !state.locked ? `
+            <div class="grid grid-cols-2 gap-2">
+              ${q.targets.map((tLabel, idx) => `
+                <button type="button" onclick="selectKpSlot(${idx})"
+                  class="arena-btn py-2 px-3 rounded-xl border-2 font-extrabold text-xs sm:text-sm
+                  ${state.kpActiveSlot === idx ? 'bg-cyan-600 border-cyan-600 text-white' : 'bg-slate-100 border-slate-300 text-slate-800'}">
+                  Ô ${idx + 1}: ${tLabel} (${state.kpInputs[idx] || '?'})
+                </button>
+              `).join('')}
+            </div>
+          ` : ''}
+
+          ${!state.locked ? `
+            <div class="p-3.5 rounded-2xl bg-slate-950 border-2 border-amber-400/70 text-white space-y-2.5 shadow-lg">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-amber-300">⌨️ Bàn Phím Số Oxi Hóa:</span>
+                <span class="px-2.5 py-0.5 rounded-lg bg-slate-800 text-cyan-300 font-display font-black text-sm border border-slate-600">
+                  Đang nhập: ${curSlotVal || 'Trống'}
+                </span>
+              </div>
+
+              <!-- Hàng 1: +, -, 0, Xóa -->
+              <div class="grid grid-cols-4 gap-2">
+                <button type="button" onclick="pressKpSign('+')"
+                  class="arena-btn rounded-xl bg-gradient-to-b from-amber-400 to-orange-500 text-slate-950 font-display font-black text-xl shadow">
+                  +
+                </button>
+                <button type="button" onclick="pressKpSign('-')"
+                  class="arena-btn rounded-xl bg-gradient-to-b from-emerald-400 to-teal-500 text-slate-950 font-display font-black text-xl shadow">
+                  -
+                </button>
+                <button type="button" onclick="pressKpZero()"
+                  class="arena-btn rounded-xl bg-slate-200 text-slate-950 font-display font-black text-lg shadow">
+                  0
+                </button>
+                <button type="button" onclick="pressKpClear()"
+                  class="arena-btn rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs sm:text-sm shadow">
+                  ⌫ Xóa
+                </button>
+              </div>
+
+              <!-- Hàng 2: 1 đến 7 -->
+              <div class="grid grid-cols-7 gap-1.5">
+                ${[1, 2, 3, 4, 5, 6, 7].map(num => `
+                  <button type="button" onclick="pressKpDigit('${num}')"
+                    class="arena-btn rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-display font-black text-base">
+                    ${num}
+                  </button>
+                `).join('')}
+              </div>
+
+              <button type="button" onclick="confirmKeypad()"
+                class="arena-btn w-full py-3 px-4 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-sm sm:text-base shadow">
+                ✔️ CHỐT ĐÁP ÁN
+              </button>
+            </div>
+          ` : ''}
+        `;
+      }
+
+      // --- CHẶNG 4: XẾP BẬC THANG SỐ OXI HÓA TĂNG DẦN (1 -> 2 -> 3 -> 4) ---
+      if (q.type === 'order') {
+        const itemsList = q.shuffledItems || q.items;
+        bodyHTML = `
+          <p class="font-extrabold text-slate-900 text-base leading-relaxed">
+            ${q.prompt}
+          </p>
+
+          <!-- 4 Ô Bậc Thang 1 -> 2 -> 3 -> 4 -->
+          <div class="grid grid-cols-4 gap-1.5">
+            ${[0, 1, 2, 3].map(slotIdx => {
+              const itemId = state.ladderSlots[slotIdx];
+              const itemObj = itemId ? q.items.find(x => x.id === itemId) : null;
+              return `
+                <button type="button" onclick="clearLadderSlot(${slotIdx})" ${state.locked || !itemObj ? 'disabled' : ''}
+                  class="arena-btn p-2 rounded-xl border-2 flex flex-col items-center justify-center text-center
+                  ${itemObj ? 'bg-emerald-600 border-emerald-600 text-white shadow' : 'bg-slate-100 border-dashed border-slate-300 text-slate-400'}">
+                  <span class="text-[10px] font-black uppercase opacity-85">Bậc ${slotIdx + 1}</span>
+                  <span class="font-black text-sm sm:text-base mt-0.5">${itemObj ? itemObj.raw : '?'}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- 4 Thẻ chất/ion để chạm chọn -->
+          ${!state.locked ? `
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              ${itemsList.map(it => {
+                const used = state.ladderSlots.includes(it.id);
+                return `
+                  <button type="button" onclick="tapLadderCard('${it.id}')" ${used ? 'disabled' : ''}
+                    class="arena-btn py-3 px-3 rounded-xl border-2 font-black text-base flex items-center justify-center
+                    ${used ? 'bg-slate-100 border-slate-200 text-slate-400 opacity-50' : 'bg-white border-emerald-400 text-slate-900 hover:bg-emerald-50 shadow-sm'}">
+                    <span>${it.raw}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <button type="button" onclick="confirmLadderOrder()"
+              class="arena-btn w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-black text-sm sm:text-base shadow">
+              ✔️ CHỐT THỨ TỰ BẬC THANG
+            </button>
+          ` : `
+            <div class="bg-slate-900 rounded-2xl p-3 border border-slate-700 flex flex-wrap items-center justify-around gap-1.5 text-white">
+              ${q.items.map(it => `<span class="chem-formula text-base font-black">${it.solved}</span>`).join('<span class="text-amber-400 font-black">&lt;</span>')}
+            </div>
+          `}
+        `;
+      }
+
+      const isFinalQ = state.qIdx >= 15;
+      const nextLabel = isFinalQ
+        ? '🏆 HOÀN THÀNH & XEM BẢNG VINH DANH'
+        : ((state.qIdx + 1) % 4 === 0 ? `SANG CHẶNG ${stNum + 1}/4 ➡️` : 'CÂU TIẾP THEO ➡️');
+
+      const root = document.getElementById('app-root');
+      root.innerHTML = `
+        <div class="space-y-3 animate-pop">
+          <div class="light-card rounded-3xl overflow-hidden">
+            <div class="bg-gradient-to-r ${info.grad} px-4 py-2.5 text-white flex items-center justify-between gap-2">
+              <span class="text-xs sm:text-sm font-black">${info.icon} ${info.title}</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-black/25 text-xs font-extrabold">Câu ${qInSt}/4</span>
+            </div>
+
+            <div class="p-4 space-y-3.5">
+              ${bodyHTML}
+
+              ${state.locked && state.feedback ? `
+                <div class="mt-2 p-3.5 rounded-2xl bg-slate-900 text-white space-y-2.5 animate-pop border border-slate-700">
+                  <div class="font-extrabold text-xs sm:text-sm ${state.feedback.isCorrect ? 'text-emerald-400' : 'text-rose-400'}">
+                    ${state.feedback.title}
+                  </div>
+                  <div class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                    💡 ${q.explain}
+                  </div>
+                  <button type="button" onclick="proceedNext()"
+                    class="arena-btn w-full py-3 px-4 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:brightness-110 text-slate-950 font-black text-sm sm:text-base shadow">
+                    ${nextLabel}
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* --- CÁC HÀM XỬ LÝ TƯƠNG TÁC CÂU HỎI --- */
+    window.pickMCQ = function(chosen) {
+      if (state.locked) return;
+      const q = state.deck[state.qIdx];
+      finishCurrentQuestion(chosen === q.correct, chosen, q.correct);
+    };
+
+    window.selectKpSlot = function(idx) {
+      if (state.locked) return;
+      sfxClick();
+      state.kpActiveSlot = idx;
+      renderPlayScreen();
+    };
+
+    window.pressKpSign = function(sign) {
+      if (state.locked) return;
+      sfxKey();
+      const cur = state.kpInputs[state.kpActiveSlot] || '';
+      if (cur && cur !== '0' && (cur.startsWith('+') || cur.startsWith('-'))) {
+        state.kpInputs[state.kpActiveSlot] = sign + cur.slice(1);
+      } else if (cur && cur !== '0') {
+        state.kpInputs[state.kpActiveSlot] = sign + cur;
+      } else {
+        state.kpInputs[state.kpActiveSlot] = sign;
+      }
+      renderPlayScreen();
+    };
+
+    window.pressKpZero = function() {
+      if (state.locked) return;
+      sfxKey();
+      state.kpInputs[state.kpActiveSlot] = '0';
+      renderPlayScreen();
+    };
+
+    window.pressKpDigit = function(digit) {
+      if (state.locked) return;
+      sfxKey();
+      const cur = state.kpInputs[state.kpActiveSlot] || '';
+      if (cur === '+' || cur === '-') {
+        state.kpInputs[state.kpActiveSlot] = cur + digit;
+      } else if (cur.startsWith('+') || cur.startsWith('-')) {
+        state.kpInputs[state.kpActiveSlot] = cur[0] + digit;
+      } else {
+        showToast('Quy tắc chuẩn: Bấm chọn <strong>Dấu (+ hoặc -)</strong> trước rồi mới bấm số!', '☝️');
+        state.kpInputs[state.kpActiveSlot] = '+' + digit;
+      }
+      renderPlayScreen();
+    };
+
+    window.pressKpClear = function() {
+      if (state.locked) return;
+      sfxKey();
+      state.kpInputs[state.kpActiveSlot] = '';
+      renderPlayScreen();
+    };
+
+    window.confirmKeypad = function() {
+      if (state.locked) return;
+      const q = state.deck[state.qIdx];
+      for (let i = 0; i < (q.slotsCount || 1); i++) {
+        const v = state.kpInputs[i];
+        if (!v || v === '+' || v === '-') {
+          state.kpActiveSlot = i;
+          renderPlayScreen();
+          showToast('Hãy nhập đầy đủ <strong>Dấu</strong> và <strong>Số</strong> trước khi chốt đáp án nhé!', '🎛️');
+          return;
+        }
+      }
+      const isOk = q.correctValues.every((ans, idx) => state.kpInputs[idx] === ans);
+      finishCurrentQuestion(isOk, state.kpInputs.join(' và '), q.correctValues.join(' và '));
+    };
+
+    window.tapLadderCard = function(itemId) {
+      if (state.locked) return;
+      sfxClick();
+      const emptyIdx = state.ladderSlots.indexOf(null);
+      if (emptyIdx !== -1) {
+        state.ladderSlots[emptyIdx] = itemId;
+        renderPlayScreen();
+      }
+    };
+
+    window.clearLadderSlot = function(slotIdx) {
+      if (state.locked) return;
+      sfxClick();
+      state.ladderSlots[slotIdx] = null;
+      renderPlayScreen();
+    };
+
+    window.confirmLadderOrder = function() {
+      if (state.locked) return;
+      if (state.ladderSlots.includes(null)) {
+        showToast('Bạn hãy xếp đủ cả <strong>4 thẻ vào 4 bậc thang (1 → 4)</strong> trước khi chốt nhé!', '🪜');
+        return;
+      }
+      const q = state.deck[state.qIdx];
+      const isOk = state.ladderSlots.every((id, idx) => id === q.correctOrder[idx]);
+      finishCurrentQuestion(isOk, 'Thứ tự bậc thang', 'Thứ tự tăng dần chuẩn');
+    };
+
+    function finishCurrentQuestion(isCorrect, chosenText, correctText) {
+      state.locked = true;
+      if (qTimerInterval) {
+        clearInterval(qTimerInterval);
+        qTimerInterval = null;
+      }
+
+      const stIdx = Math.floor(state.qIdx / 4); // 0..3
+      const elapsed = Math.min(QUESTION_SECONDS, Math.max(0.2, +((Date.now() - state.qStartMs) / 1000).toFixed(1)));
+      state.myTotalSec = +(state.myTotalSec + elapsed).toFixed(1);
+
+      let earned = 0;
+      let speedBonus = 0;
+      if (isCorrect) {
+        // +100 điểm cơ bản + tối đa +50 điểm thưởng tốc độ (trong 20s)
+        speedBonus = Math.max(0, Math.min(50, Math.round(((QUESTION_SECONDS - elapsed) / QUESTION_SECONDS) * 50)));
+        earned = 100 + speedBonus;
+        state.myScore += earned;
+        state.myStagePts[stIdx] += earned;
+        state.myCorrect++;
+        sfxRight();
+      } else {
+        sfxWrong();
+      }
+
+      state.feedback = {
+        isCorrect,
+        chosen: chosenText,
+        title: isCorrect
+          ? `✅ Chuẩn xác trong ${elapsed}s! +${earned}đ (100đ đúng + ${speedBonus}đ tốc độ)`
+          : `❌ Chưa đúng! Đáp án chuẩn: ${correctText} (+0đ)`
+      };
+
+      pushMyStateToCloud();
+      renderPlayScreen();
+    }
+
+    function onQuestionTimeout() {
+      if (state.locked) return;
+      state.locked = true;
+      sfxWrong();
+
+      const q = state.deck[state.qIdx];
+      state.myTotalSec = +(state.myTotalSec + QUESTION_SECONDS).toFixed(1);
+
+      state.feedback = {
+        isCorrect: false,
+        chosen: 'Hết giờ',
+        title: `⏱️ Hết 20 giây! Đáp án chuẩn: ${q.correct || (q.correctValues ? q.correctValues.join(' và ') : 'Thứ tự tăng dần')} (+0đ)`
+      };
+
+      pushMyStateToCloud();
+      renderPlayScreen();
+    }
+
+    window.proceedNext = function() {
+      sfxClick();
+      if (state.qIdx < 15) {
+        const oldStage = Math.floor(state.qIdx / 4) + 1;
+        state.qIdx++;
+        const newStage = Math.floor(state.qIdx / 4) + 1;
+        pushMyStateToCloud();
+
+        if (newStage > oldStage) {
+          openStageIntro(newStage);
+        } else {
+          beginQuestion();
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        state.myDone = true;
+        state.screen = 'result';
+        pushMyStateToCloud();
+        sfxFanfare();
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        fireConfetti();
+      }
+    };
+
+    /* =========================================================================
+       12. MÀN HÌNH TỔNG KẾT VINH DANH & SO SÁNH ĐIỂM - TỐC ĐỘ CHI TIẾT
+       ========================================================================= */
+    function renderResult() {
+      const myName = state.role === 'player1' ? state.p1Name : state.p2Name;
+      const oppName = state.role === 'player1' ? state.p2Name : state.p1Name;
+      const mySc = state.myScore;
+      const oppSc = state.oppScore;
+      const myT = state.myTotalSec.toFixed(1);
+      const oppT = state.oppTotalSec.toFixed(1);
+
+      let bannerHTML = '';
+      if (!state.oppDone) {
+        const oppSt = Math.min(4, Math.floor(state.oppQIdx / 4) + 1);
+        const oppQ = (state.oppQIdx % 4) + 1;
+        bannerHTML = `
+          <div class="p-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-cyan-700 text-white text-center shadow-lg border-2 border-cyan-300 space-y-1">
+            <div class="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-black/25 text-xs font-black">
+              <span class="w-2 h-2 rounded-full bg-amber-300 animate-ping"></span>
+              ĐANG CHỜ ĐỐI THỦ VỀ ĐÍCH
+            </div>
+            <div class="font-display font-black text-lg">
+              ⏳ ${escapeHTML(oppName)} đang ở Chặng ${oppSt}/4 (Câu ${oppQ}/4)...
+            </div>
+            <div class="text-xs font-bold text-cyan-100">
+              Hệ thống sẽ tự động công bố Người Chiến Thắng ngay khi đối thủ hoàn thành!
+            </div>
+          </div>
+        `;
+      } else {
+        const iWon = mySc > oppSc || (mySc === oppSc && state.myTotalSec < state.oppTotalSec);
+        const oppWon = oppSc > mySc || (mySc === oppSc && state.oppTotalSec < state.myTotalSec);
+        const timeDiff = Math.abs(state.myTotalSec - state.oppTotalSec).toFixed(1);
+
+        if (iWon) {
+          const speedNote = state.myTotalSec < state.oppTotalSec
+            ? `Nhanh hơn đối thủ <strong>${timeDiff} giây</strong> (${myT}s so với ${oppT}s)!`
+            : `Tổng thời gian: ${myT}s (Đối thủ: ${oppT}s)`;
+          bannerHTML = `
+            <div class="p-4 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 text-slate-950 text-center shadow-xl border-2 border-white">
+              <div class="text-xs font-black uppercase tracking-wider">🏆 NGƯỜI CHIẾN THẮNG</div>
+              <div class="font-display font-black text-2xl sm:text-3xl mt-0.5">${escapeHTML(myName)}</div>
+              <div class="text-xs font-extrabold mt-1">Tỉ số: ${mySc}đ – ${oppSc}đ • ${speedNote}</div>
+            </div>
+          `;
+        } else if (oppWon) {
+          const speedNote = state.oppTotalSec < state.myTotalSec
+            ? `${escapeHTML(oppName)} nhanh hơn <strong>${timeDiff} giây</strong> (${oppT}s so với ${myT}s)`
+            : `Tỉ số: ${oppSc}đ – ${mySc}đ`;
+          bannerHTML = `
+            <div class="p-4 rounded-2xl bg-gradient-to-r from-slate-800 to-slate-900 text-white text-center shadow-lg border-2 border-cyan-400">
+              <div class="text-xs font-black uppercase tracking-wider text-cyan-300">🏆 NGƯỜI CHIẾN THẮNG</div>
+              <div class="font-display font-black text-2xl mt-0.5">${escapeHTML(oppName)}</div>
+              <div class="text-xs font-bold text-slate-300 mt-1">${speedNote}</div>
+            </div>
+          `;
+        } else {
+          bannerHTML = `
+            <div class="p-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white text-center shadow-lg border-2 border-amber-300">
+              <div class="text-xs font-black uppercase tracking-wider">🤝 HÒA NHAU TUYỆT ĐỐI</div>
+              <div class="font-display font-black text-2xl mt-0.5">KỲ PHÙNG ĐỊCH THỦ!</div>
+              <div class="text-xs font-bold mt-1">Cùng đạt ${mySc}đ trong đúng ${myT} giây!</div>
+            </div>
+          `;
+        }
+      }
+
+      const root = document.getElementById('app-root');
+      root.innerHTML = `
+        <div class="space-y-4 animate-pop">
+          <div class="light-card rounded-3xl p-4 sm:p-5 border-4 border-amber-400 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+              <span class="font-black text-xs uppercase tracking-wider text-slate-500">🏅 Bảng Vinh Danh Song Đấu</span>
+              <span class="text-xs font-bold text-slate-500">Phòng PIN: ${state.pin || 'Bot AI'}</span>
+            </div>
+
+            ${bannerHTML}
+
+            <!-- So sánh trực diện 2 đấu thủ -->
+            <div class="grid grid-cols-2 gap-2.5">
+              <div class="rounded-2xl p-3 bg-amber-50 border-2 border-amber-400 text-center">
+                <div class="text-[11px] font-black text-amber-800">⚡ BẠN</div>
+                <div class="font-extrabold text-sm text-slate-900 truncate">${escapeHTML(myName)}</div>
+                <div class="font-display font-black text-3xl text-amber-600 my-1">${mySc}đ</div>
+                <div class="text-xs font-bold text-slate-700">✅ Đúng: ${state.myCorrect}/16</div>
+                <div class="text-xs font-bold text-slate-700">⏱️ Thời gian: ${myT}s</div>
+              </div>
+
+              <div class="rounded-2xl p-3 bg-cyan-50 border-2 border-cyan-400 text-center">
+                <div class="text-[11px] font-black text-cyan-800">🎯 ĐỐI THỦ</div>
+                <div class="font-extrabold text-sm text-slate-900 truncate">${escapeHTML(oppName)}</div>
+                <div class="font-display font-black text-3xl text-cyan-700 my-1">${oppSc}đ</div>
+                <div class="text-xs font-bold text-slate-700">✅ Đúng: ${state.oppCorrect}/16</div>
+                <div class="text-xs font-bold text-slate-700">⏱️ Thời gian: ${state.oppDone ? `${oppT}s` : 'Đang thi...'}</div>
+              </div>
+            </div>
+
+            <!-- Chi tiết điểm 4 chặng -->
+            <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200 space-y-1.5">
+              <div class="text-xs font-black uppercase tracking-wider text-slate-600 mb-1">
+                📊 Điểm Chi Tiết Từng Chặng (Chặng 1 → Chặng 4)
+              </div>
+              ${STAGE_INFO.map((st, idx) => `
+                <div class="flex items-center justify-between gap-2 bg-white px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold">
+                  <span class="text-slate-800">${st.icon} Chặng ${st.id}</span>
+                  <div class="flex items-center gap-1.5 flex-shrink-0">
+                    <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-black">Bạn: ${state.myStagePts[idx] || 0}đ</span>
+                    <span class="px-2 py-0.5 rounded bg-cyan-100 text-cyan-900 font-black">Đối thủ: ${state.oppStagePts[idx] || 0}đ</span>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="text-center text-xs font-extrabold text-amber-950 bg-amber-100 py-2 px-3 rounded-xl border border-amber-300">
+              📸 Chụp ảnh màn hình Bảng Vinh Danh này để lưu hoặc báo cáo Giáo viên nhé!
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pb-4">
+            <button type="button" onclick="handleRematch()"
+              class="arena-btn py-3.5 px-5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:brightness-110 text-white font-black text-sm sm:text-base shadow-lg">
+              🔄 TÁI ĐẤU
+            </button>
+            <button type="button" onclick="goBackLobby()"
+              class="arena-btn py-3.5 px-5 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-black text-sm sm:text-base">
+              🏠 CHƠI VÁN MỚI
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    window.handleRematch = function() {
+      sfxClick();
+      if (state.vsBot) {
+        state.deck = create16QuestionDeck();
+        startVsBotAI();
+      } else {
+        goBackLobby();
+        showToast('Hãy bấm <strong>Tạo Phòng Thách Đấu</strong> để nhận mã PIN mới cho trận tái đấu nhé!', '🔥');
+      }
+    };
+
+    function escapeHTML(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function escapeAttr(str) {
+      return String(str || '').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    /* =========================================================================
+       13. PHÁO HOA & KHỞI CHẠY
+       ========================================================================= */
+    function fireConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#FDE047', '#34D399', '#22D3EE', '#FB7185', '#A78BFA', '#FB923C'];
+      const pieces = Array.from({ length: 95 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height - canvas.height,
+        w: Math.random() * 9 + 5,
+        h: Math.random() * 6 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vy: Math.random() * 3.5 + 2,
+        vx: Math.random() * 2 - 1,
+        rot: Math.random() * 360,
+        vrot: Math.random() * 8 - 4
+      }));
+
+      let frameCnt = 0;
+      function draw() {
+        frameCnt++;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.y += p.vy;
+          p.x += p.vx;
+          p.rot += p.vrot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        if (frameCnt < 180) requestAnimationFrame(draw);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      draw();
+    }
+
+    function render() {
+      updateHUD();
+      if (state.screen === 'lobby') renderLobby();
+      else if (state.screen === 'waiting') renderWaitingRoom();
+      else if (state.screen === 'countdown') renderCountdown();
+      else if (state.screen === 'stage_intro') renderStageIntro();
+      else if (state.screen === 'play') renderPlayScreen();
+      else if (state.screen === 'result') renderResult();
+    }
+
+    window.addEventListener('resize', () => {
+      const canvas = document.getElementById('confetti-canvas');
+      if (canvas) {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+    });
+
+    window.onload = async function() {
+      render();
+      await initFirebaseSafe();
+    };
+  </script>
+</body>
+</html>
